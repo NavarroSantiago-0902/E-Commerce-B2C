@@ -21,33 +21,44 @@ public class JwtValidationFilter extends OncePerRequestFilter{
     @Autowired
     private JwtUtil jwtUtil;
 
+    public JwtValidationFilter (JwtUtil jwtUtil) {
+        this.jwtUtil = jwtUtil;
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        String authHeader = request.getHeader("Authorization");
+    String path = request.getRequestURI();
+    System.out.println(">>> FILTER EJECUTADO EN: " + path);
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"error\": \"Token requerido\"}");
-            return;
-        }
-
-        String token = authHeader.substring(7);
-
-        if (!jwtUtil.isTokenValid(token)) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"error\": \"Token inválido o expirado\"}");
-            return;
-        }
-
+    if (path.startsWith("/api/v1/commerce/auth/") ||
+        path.startsWith("/api/v1/commerce/products")) {
         filterChain.doFilter(request, response);
+        return;
     }
 
+    String authHeader = request.getHeader("Authorization");
 
+    if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+        response.getWriter().write("{\"error\": \"Token requerido\"}");
+        return;
+    }
+
+    String token = authHeader.substring(7);
+
+    if (!jwtUtil.isTokenValid(token)) {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+        response.getWriter().write("{\"error\": \"Token inválido o expirado\"}");
+        return;
+    }
+
+    filterChain.doFilter(request, response);
+    }
     
 }

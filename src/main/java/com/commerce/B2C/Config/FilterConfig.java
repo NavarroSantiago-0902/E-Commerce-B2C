@@ -11,13 +11,13 @@ import com.commerce.B2C.Filter.JwtValidationFilter;
 public class FilterConfig {
     
     @Autowired
-    private JwtValidationFilter jwtValidationFilter;
+    private JwtUtil jwtUtil;
 
     @Bean
         public FilterRegistrationBean<JwtValidationFilter> registerJwtFilter() {
         FilterRegistrationBean<JwtValidationFilter> bean = new FilterRegistrationBean<>();
-        bean.setFilter(jwtValidationFilter);
-        bean.addUrlPatterns("/api/v1/commerce/wishlist/*");
+        bean.setFilter(new JwtValidationFilter(jwtUtil));
+        bean.addUrlPatterns("/*");
         bean.setOrder(1);
         return bean;
     }
